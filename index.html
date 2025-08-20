@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Number Guessing Game</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Step 1: Range Selection -->
+  <div class="step step1 active">
+    <h1>🎯 Choose Your Range</h1>
+    <div class="range-inputs">
+      <label>Min: <input type="number" id="minNumber" value="1"></label>
+      <label>Max: <input type="number" id="maxNumber" value="100"></label>
+    </div>
+    <button class="nextBtn" onclick="startGame()">Next ➡</button>
+  </div>
+
+  <!-- Step 2: Guessing Game -->
+  <div class="step step2">
+    <h1>🔢 Guess The Number</h1>
+    <p id="rangeDisplay"></p>
+    <p id="chances">Chances left: 7</p>
+    <p id="timer">Time left: 2min</p>
+    <input type="number" id="guessInput" placeholder="Enter your guess">
+    <br>
+    <button onclick="checkGuess()">Submit Guess</button>
+    <button id="restartBtn" onclick="restartGame()" style="display:none;">🔄 Restart</button>
+    <p id="message"></p>
+  </div>
+
+  <script>
+    let secretNumber, chancesLeft, maxTime, timerInterval;
+
+    const steps = document.querySelectorAll('.step');
+    const messageEl = document.getElementById('message');
+    const chancesEl = document.getElementById('chances');
+    const timerEl = document.getElementById('timer');
+    const restartBtn = document.getElementById('restartBtn');
+    const rangeDisplay = document.getElementById('rangeDisplay');
+
+    function showStep(stepIndex) {
+      steps.forEach((s, i) => {
+        s.classList.toggle('active', i === stepIndex);
+      });
+    }
+
+    function startGame() {
+      const min = parseInt(document.getElementById('minNumber').value);
+      const max = parseInt(document.getElementById('maxNumber').value);
+
+      if (isNaN(min) || isNaN(max) || min >= max) {
+        alert("Please enter a valid range!");
+        return;
+      }
+
+      secretNumber = Math.floor(Math.random() * (max - min + 1)) + min;
+    chancesLeft = 5;
+maxTime = Math.ceil((max - min + 1) * 0.5);
+if (maxTime < 60) maxTime = 60;
+
+
+      document.getElementById('guessInput').value = "";
+      messageEl.textContent = "";
+      chancesEl.textContent = `Chances left: ${chancesLeft}`;
+      timerEl.textContent = `Time left: ${maxTime}s`;
+      rangeDisplay.textContent = `Guess a number between ${min} and ${max}`;
+      restartBtn.style.display = "none";
+
+      showStep(1);
+      startTimer(maxTime);
+    }
+
+    function startTimer(time) {
+      let timeLeft = time;
+      timerEl.textContent = `Time left: ${timeLeft}s`;
+      timerInterval = setInterval(() => {
+        timeLeft--;
+        timerEl.textContent = `Time left: ${timeLeft}s`;
+        if(timeLeft <= 0) {
+          clearInterval(timerInterval);
+          messageEl.textContent = `⏰ Time's up! You lost. The number was ${secretNumber}.`;
+          messageEl.style.color = "red";
+          restartBtn.style.display = "inline-block";
+        }
+      }, 1000);
+    }
+
+    function checkGuess() {
+      const guess = parseInt(document.getElementById('guessInput').value);
+      if (isNaN(guess)) {
+        messageEl.textContent = "⚠️ Enter a valid number!";
+        messageEl.style.color = "red";
+        return;
+      }
+
+      chancesLeft--;
+      chancesEl.textContent = `Chances left: ${chancesLeft}`;
+
+      if (guess < secretNumber) {
+        messageEl.textContent = "📉 Too low!";
+        messageEl.style.color = "blue";
+      } else if (guess > secretNumber) {
+        messageEl.textContent = "📈 Too high!";
+        messageEl.style.color = "orange";
+      } else {
+        messageEl.textContent = "🎉 Congratulations! You guessed it!";
+        messageEl.style.color = "green";
+        clearInterval(timerInterval);
+        restartBtn.style.display = "inline-block";
+        return;
+      }
+
+      if (chancesLeft === 0) {
+        messageEl.textContent = `😢 You lost! Number was ${secretNumber}.`;
+        messageEl.style.color = "red";
+        clearInterval(timerInterval);
+        restartBtn.style.display = "inline-block";
+      }
+    }
+
+    function restartGame() {
+      showStep(0);
+      clearInterval(timerInterval);
+      messageEl.textContent = "";
+    }
+  </script>
+</body>
+</html>
